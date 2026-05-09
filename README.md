@@ -1,16 +1,6 @@
 Team Task Manager
 A full-stack collaborative task management web app built with React, Express, and PostgreSQL — similar to Trello/Asana. Organize projects, assign tasks, and track progress with a drag-and-drop Kanban board.
 
-Unsupported image
- 
-Unsupported image
- 
-Unsupported image
- 
-Unsupported image
- 
-Unsupported image
-
 Features
 JWT Authentication — Secure signup and login with role-based access (Admin / Member)
 Dashboard — Live stats (total projects, tasks, completion rate, overdue count), bar/pie charts, and an activity feed
