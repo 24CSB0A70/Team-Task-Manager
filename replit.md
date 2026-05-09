@@ -1,20 +1,22 @@
-# [Project name]
+# Team Task Manager
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-stack collaborative task management app with Kanban boards, dashboards, project management, and role-based access control.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/team-task-manager run dev` — run the frontend (port from env)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `DATABASE_URL` — Postgres connection string, `SESSION_SECRET` — JWT secret
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- Frontend: React + Vite + Wouter routing + shadcn/ui + Tailwind CSS + Recharts + @dnd-kit
+- API: Express 5 + JWT auth (jsonwebtoken + bcryptjs)
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
@@ -22,23 +24,45 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — source of truth for API contract
+- `lib/db/src/schema/index.ts` — DB schema (users, projects, project_members, tasks, activity)
+- `lib/api-client-react/src/generated/` — generated hooks and Zod schemas (do not edit manually)
+- `artifacts/api-server/src/routes/` — Express route handlers
+- `artifacts/api-server/src/middlewares/auth.ts` — JWT middleware, requireAuth, requireAdmin
+- `artifacts/team-task-manager/src/` — React frontend
+  - `pages/` — login, signup, dashboard, projects, project-detail, tasks, profile
+  - `components/layout/app-layout.tsx` — sidebar navigation layout
+  - `lib/auth.tsx` — AuthProvider, useAuth hook (JWT token storage + setAuthTokenGetter)
+  - `index.css` — Tailwind theme (indigo primary, dark/light modes)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- JWT tokens stored in localStorage, injected via `setAuthTokenGetter` from api-client-react
+- All API routes under `/api` prefix, routed from the shared proxy
+- Role-based access: admin can create projects/tasks/manage members; members can view and update task status
+- Kanban board uses @dnd-kit/core + @dnd-kit/sortable; drag to column updates task status via PATCH
+- Dashboard stats and activity feed are separate API endpoints for granular caching
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Auth**: JWT-based signup/login with admin and member roles
+- **Dashboard**: Live stats (projects, tasks, completion rate, overdue), bar/pie charts, activity feed
+- **Projects**: Create, browse, and delete projects with progress tracking; drag-and-drop Kanban board per project
+- **Tasks**: Filterable task list across all projects (by project, status, priority, assignee); inline status update
+- **Profile**: View your account details
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Dark theme default (storageKey: `ttm-theme`)
+- Demo credentials: alice@demo.com / password123 (admin), bob@demo.com / password123 (member)
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `pnpm --filter @workspace/api-spec run codegen` after changing `openapi.yaml`
+- JWT_SECRET defaults to `"changeme-dev-secret"` in dev — set `SESSION_SECRET` env var for production
+- `tsc --noEmit` must pass before considering type work done; use `pnpm --filter @workspace/team-task-manager run typecheck`
+- `useGetMe` requires `queryKey` in its options (Orval-generated strict typing)
+- @dnd-kit drag events: use `closestCenter` collision strategy, `PointerSensor` with `distance: 8` activation constraint
 
 ## Pointers
 
